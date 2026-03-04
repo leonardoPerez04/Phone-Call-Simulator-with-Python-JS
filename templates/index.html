@@ -1,0 +1,126 @@
+<!-- index.html - Nueva estructura con iconos y diseño vintage -->
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central · Simulador Telefónico</title>
+    <!-- Socket.io (mantenido) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <!-- HOJA DE ESTILOS REDISEÑADA -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Font Awesome para iconos vintage -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📞</text></svg>"
+        type="image/svg+xml">
+</head>
+
+<body>
+    <header class="app-header">
+        <h1>Simulador de Llamadas Telefónicas</h1>
+        <p>Práctica 1 · Telefonía</p>
+    </header>
+
+    <!-- BARRA DE ESTADO (DISCO DE CENTRAL) -->
+    <section class="status-bar-container">
+        <div class="status-card">
+            <h3>CENTRAL</h3>
+            <div id="status-message" class="status-message">Línea libre · Esperando acción</div>
+            <div id="dialed-display" class="dialed-display">---</div>
+        </div>
+    </section>
+
+    <main class="sim-panels-container">
+        <!-- PANEL A (abonado A) -->
+        <div class="abonado-panel panel-a card">
+            <h2>ABONADO A</h2>
+
+            <!-- Zona teléfono A -->
+            <div class="phone-section">
+                <div class="phone-graphic">
+                    <!-- Receptor con icono (se mantiene ID) -->
+                    <div class="receiver" id="receiver-a-graphic">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <!-- Pantalla A -->
+                    <div class="screen"><span id="screen-display-a">---</span></div>
+                </div>
+                <button id="btn-hook-a" class="btn btn-primary btn-full">📞 DESCOLGAR (A)</button>
+            </div>
+
+            <!-- Agenda de contactos -->
+            <div class="agenda-section settings-section" style="margin-top:15px;">
+                <h4><i class="fas fa-address-book"></i> Agenda</h4>
+                <select id="agenda-select" class="btn" style="width:100%; margin-bottom:10px;">
+                    <option value="">Seleccionar para marcar...</option>
+                    <option value="5553340096">🏠 B (Casa) · 5553340096</option>
+                    <option value="5512458247">📱 B (Celular) · 5512458247</option>
+                    <option value="5599887766">🛠️ Soporte · 5599887766</option>
+                </select>
+                <button id="btn-agenda-a" class="btn btn-info btn-full disabled" disabled>📇 MARCAR AGENDA</button>
+            </div>
+
+            <!-- Teclado numérico (DTMF) -->
+            <div class="keypad-section">
+                <h4><i class="fas fa-dial"></i> Teclado </h4>
+                <div class="keypad modern-keypad">
+                    <button class="key btn-dtmf" data-digit="1">1</button>
+                    <button class="key btn-dtmf" data-digit="2">2</button>
+                    <button class="key btn-dtmf" data-digit="3">3</button>
+                    <button class="key btn-dtmf" data-digit="4">4</button>
+                    <button class="key btn-dtmf" data-digit="5">5</button>
+                    <button class="key btn-dtmf" data-digit="6">6</button>
+                    <button class="key btn-dtmf" data-digit="7">7</button>
+                    <button class="key btn-dtmf" data-digit="8">8</button>
+                    <button class="key btn-dtmf" data-digit="9">9</button>
+                    <button class="key btn-dtmf" data-digit="*">*</button>
+                    <button class="key btn-dtmf" data-digit="0">0</button>
+                    <button class="key btn-dtmf" data-digit="#">#</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL B (abonado B) -->
+        <div class="abonado-panel panel-b card">
+            <h2>ABONADO B</h2>
+
+            <div class="phone-section">
+                <div class="phone-graphic">
+                    <!-- Icono de timbre (con ID y clases intactas) -->
+                    <div class="ringing-icon idletone" id="ringing-icon-b">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="screen screen-b"><span>Línea B</span></div>
+                </div>
+                <button id="btn-hook-b" class="btn btn-secondary btn-full disabled" disabled>🎤 CONTESTAR (B)</button>
+                <button id="btn-colgar-b" class="btn btn-danger btn-full disabled" disabled style="margin-top:10px;">🔚
+                    COLGAR / RECHAZAR</button>
+            </div>
+
+            <!-- Configuración del modo de línea (tiempo real) -->
+            <div class="settings-section">
+                <h4><i class="fas fa-sliders-h"></i> Modo de línea</h4>
+                <div class="modern-radio-group">
+                    <label class="radio-label"><input type="radio" name="bMode" value="answer" checked> <i
+                            class="fas fa-check-circle"></i> Disponible / Contestar</label>
+                    <label class="radio-label"><input type="radio" name="bMode" value="busy"> <i
+                            class="fas fa-clock"></i> Línea Ocupada</label>
+                    <label class="radio-label"><input type="radio" name="bMode" value="not_avail"> <i
+                            class="fas fa-times-circle"></i> No Disponible</label>
+                </div>
+                <button id="btn-apply-b" class="btn btn-info btn-full btn-apply">⚙️ Cambiar Modo</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <p>☎ Central · Práctica 1 ☎</p>
+    </footer>
+
+    <!-- Misma lógica JS (no se toca) -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>
